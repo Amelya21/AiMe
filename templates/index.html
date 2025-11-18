@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AiMe</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            height: 95vh;
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: linear-gradient(90deg, #0ea5e9 0%, #3b82f6 100%);
+            padding: 20px 32px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-shrink: 0;
+        }
+
+        .header-icon {
+            font-size: 24px;
+            background: rgba(255, 255, 255, 0.2);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header-text h1 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .header-text p {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding: 24px;
+            overflow-y: auto;
+            max-height: calc(100% - 160px);
+        }
+
+        /* Scrollbar styling */
+        .chat-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-container::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        .chat-container::-webkit-scrollbar-thumb {
+            background: rgba(59, 130, 246, 0.5);
+            border-radius: 10px;
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 14px;
+            background: none;
+            overflow: hidden;
+        }
+
+        .message-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .message-content {
+            flex: 1;
+            padding: 14px 18px;
+            border-radius: 18px;
+            line-height: 1.5;
+            font-size: 14px;
+            word-wrap: break-word;
+        }
+
+        .user-message .message-content {
+            background: rgba(99, 102, 241, 0.2);
+            border-top-left-radius: 4px;
+        }
+
+        .ai-message .message-content {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-top-right-radius: 4px;
+        }
+
+        .empty-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px 20px;
+            color: #94a3b8;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.7;
+        }
+
+        .empty-state h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+            color: #e2e8f0;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            max-width: 400px;
+            line-height: 1.5;
+        }
+
+        .input-area {
+            padding: 20px 24px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(15, 23, 42, 0.6);
+            flex-shrink: 0;
+        }
+
+        .input-container {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+
+        textarea {
+            flex: 1;
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            padding: 14px 18px;
+            color: #e2e8f0;
+            font-size: 14px;
+            resize: none;
+            min-height: 50px;
+            max-height: 120px;
+            outline: none;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        textarea:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
+        }
+
+        textarea::placeholder {
+            color: #94a3b8;
+        }
+
+        .send-button {
+            background: linear-gradient(135deg, #0ea5e9 0%, #3b82f6 100%);
+            color: white;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+            font-size: 16px;
+        }
+
+        .send-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .send-button:active {
+            transform: scale(0.98);
+        }
+
+        .send-button:disabled {
+            background: #475569;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .suggestion {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 8px 14px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #cbd5e1;
+        }
+
+        .suggestion:hover {
+            background: rgba(51, 65, 85, 0.8);
+            transform: translateY(-2px);
+        }
+
+        .footer {
+            padding: 16px 32px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #94a3b8;
+            flex-shrink: 0;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 16px;
+        }
+
+        .footer-links a {
+            color: #94a3b8;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: #e2e8f0;
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #94a3b8;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Responsive Breakpoints */
+        
+        /* Large Desktop */
+        @media (min-width: 1440px) {
+            .container {
+                max-width: 1400px;
+                height: 85vh;
+            }
+            
+            .chat-container {
+                padding: 32px;
+                gap: 24px;
+            }
+            
+            .message-content {
+                font-size: 16px;
+                padding: 16px 20px;
+            }
+        }
+        
+        /* Desktop */
+        @media (max-width: 1200px) {
+            .container {
+                max-width: 1000px;
+            }
+        }
+        
+        /* Small Desktop / Tablet Landscape */
+        @media (max-width: 1024px) {
+            .container {
+                max-width: 900px;
+                height: 92vh;
+            }
+            
+            .header {
+                padding: 18px 28px;
+            }
+            
+            .chat-container {
+                padding: 20px;
+            }
+            
+            .input-area {
+                padding: 18px 20px;
+            }
+        }
+        
+        /* Tablet */
+        @media (max-width: 768px) {
+            .container {
+                height: 95vh;
+                border-radius: 16px;
+                max-width: 100%;
+            }
+            
+            .header {
+                padding: 16px 20px;
+            }
+            
+            .header-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+            }
+            
+            .header-text h1 {
+                font-size: 20px;
+            }
+            
+            .header-text p {
+                font-size: 12px;
+            }
+            
+            .chat-container {
+                padding: 16px;
+                gap: 16px;
+            }
+            
+            .message {
+                gap: 10px;
+            }
+            
+            .message-avatar {
+                width: 32px;
+                height: 32px;
+                font-size: 12px;
+            }
+            
+            .message-content {
+                padding: 12px 16px;
+                font-size: 13px;
+            }
+            
+            .input-area {
+                padding: 16px 20px;
+            }
+            
+            textarea {
+                padding: 12px 16px;
+                font-size: 13px;
+                min-height: 44px;
+            }
+            
+            .send-button {
+                width: 40px;
+                height: 40px;
+                font-size: 14px;
+            }
+            
+            .suggestions {
+                gap: 8px;
+            }
+            
+            .suggestion {
+                padding: 6px 12px;
+                font-size: 12px;
+            }
+            
+            .footer {
+                flex-direction: column;
+                gap: 8px;
+                text-align: center;
+                padding: 12px 20px;
+            }
+            
+            .empty-icon {
+                font-size: 40px;
+            }
+            
+            .empty-state h3 {
+                font-size: 16px;
+            }
+            
+            .empty-state p {
+                font-size: 13px;
+            }
+        }
+        
+        /* Mobile Large */
+        @media (max-width: 480px) {
+            body {
+                padding: 5px;
+            }
+            
+            .container {
+                height: 98vh;
+                border-radius: 12px;
+            }
+            
+            .header {
+                padding: 14px 16px;
+                gap: 12px;
+            }
+            
+            .header-icon {
+                width: 36px;
+                height: 36px;
+                font-size: 18px;
+            }
+            
+            .header-text h1 {
+                font-size: 18px;
+            }
+            
+            .chat-container {
+                padding: 12px;
+                gap: 14px;
+            }
+            
+            .message {
+                gap: 8px;
+            }
+            
+            .message-avatar {
+                width: 28px;
+                height: 28px;
+            }
+            
+            .message-content {
+                padding: 10px 14px;
+                font-size: 12px;
+                line-height: 1.4;
+            }
+            
+            .input-area {
+                padding: 14px 16px;
+            }
+            
+            .input-container {
+                gap: 10px;
+            }
+            
+            textarea {
+                padding: 10px 14px;
+                font-size: 12px;
+                min-height: 40px;
+                border-radius: 14px;
+            }
+            
+            .send-button {
+                width: 36px;
+                height: 36px;
+            }
+            
+            .suggestions {
+                gap: 6px;
+                margin-top: 12px;
+            }
+            
+            .suggestion {
+                padding: 5px 10px;
+                font-size: 11px;
+                border-radius: 10px;
+            }
+            
+            .footer {
+                padding: 10px 16px;
+                font-size: 11px;
+            }
+            
+            .footer-links {
+                gap: 12px;
+            }
+            
+            .empty-icon {
+                font-size: 36px;
+                margin-bottom: 12px;
+            }
+            
+            .empty-state {
+                padding: 30px 16px;
+            }
+            
+            .empty-state h3 {
+                font-size: 15px;
+            }
+            
+            .empty-state p {
+                font-size: 12px;
+            }
+        }
+        
+        /* Mobile Small */
+        @media (max-width: 360px) {
+            .header {
+                padding: 12px 14px;
+            }
+            
+            .header-text h1 {
+                font-size: 16px;
+            }
+            
+            .chat-container {
+                padding: 10px;
+            }
+            
+            .message-content {
+                padding: 8px 12px;
+                font-size: 11px;
+            }
+            
+            .input-area {
+                padding: 12px 14px;
+            }
+            
+            .suggestions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .suggestion {
+                text-align: center;
+            }
+            
+            .footer {
+                padding: 8px 14px;
+            }
+            
+            .footer-links {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 8px 16px;
+            }
+        }
+        
+        /* Very Small Mobile */
+        @media (max-width: 320px) {
+            .header {
+                padding: 10px 12px;
+            }
+            
+            .header-icon {
+                width: 32px;
+                height: 32px;
+                font-size: 16px;
+            }
+            
+            .chat-container {
+                padding: 8px;
+            }
+            
+            .input-area {
+                padding: 10px 12px;
+            }
+        }
+        
+        /* Height-based adjustments */
+        @media (max-height: 700px) {
+            .container {
+                height: 98vh;
+            }
+            
+            .empty-icon {
+                font-size: 36px;
+                margin-bottom: 12px;
+            }
+            
+            .empty-state h3 {
+                font-size: 16px;
+                margin-bottom: 6px;
+            }
+            
+            .empty-state p {
+                font-size: 13px;
+            }
+        }
+        
+        @media (max-height: 600px) {
+            .header {
+                padding: 12px 20px;
+            }
+            
+            .chat-container {
+                padding: 12px;
+                gap: 12px;
+            }
+            
+            .input-area {
+                padding: 12px 16px;
+            }
+            
+            .empty-state {
+                padding: 20px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-icon">
+                <i class="fas fa-robot"></i>
+            </div>
+            <div class="header-text">
+                <h1>AiMe</h1>
+                <p>Your personal AI assistant</p>
+            </div>
+        </div>
+        
+        <div class="content">
+            <div class="chat-container" id="chatContainer">
+                <!-- Empty state - only shown when no messages -->
+                <div class="empty-state" id="emptyState">
+                    <div class="empty-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h3>Hello, I'm AiMe!</h3>
+                    <p>I'm here to help you with creative writing, answering questions, generating ideas, and much more. How can I assist you today?</p>
+                </div>
+                
+                <!-- Messages will be added here dynamically -->
+            </div>
+            
+            <div class="input-area">
+                <div class="input-container">
+                    <textarea id="userInput" placeholder="Message AiMe..." rows="1"></textarea>
+                    <button class="send-button" id="sendButton" onclick="sendMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+                
+                <div class="suggestions">
+                    <div class="suggestion" onclick="insertSuggestion('Tell me a short story about space exploration')">Space story</div>
+                    <div class="suggestion" onclick="insertSuggestion('Explain artificial intelligence in simple terms')">Explain AI</div>
+                    <div class="suggestion" onclick="insertSuggestion('Help me write a poem about nature')">Write a poem</div>
+                    <div class="suggestion" onclick="insertSuggestion('Give me ideas for a new business')">Business ideas</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <div class="footer-text">
+                Powered by AiMe • Secure & Private
+            </div>
+            <div class="footer-links">
+                <a href="#">Privacy</a>
+                <a href="#">Terms</a>
+                <a href="#">Help</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chatContainer = document.getElementById('chatContainer');
+        const userInput = document.getElementById('userInput');
+        const sendButton = document.getElementById('sendButton');
+        const emptyState = document.getElementById('emptyState');
+        
+        // Auto-resize textarea
+        userInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+        });
+        
+        // Send message on Enter key (but allow Shift+Enter for new line)
+        userInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+        
+        // Enable/disable send button based on input
+        userInput.addEventListener('input', function() {
+            sendButton.disabled = !this.value.trim();
+        });
+        
+        function insertSuggestion(text) {
+            userInput.value = text;
+            userInput.focus();
+            userInput.dispatchEvent(new Event('input'));
+            sendButton.disabled = false;
+        }
+        
+        async function sendMessage() {
+            const message = userInput.value.trim();
+            if (!message) return;
+            
+            // Hide empty state when first message is sent
+            if (emptyState.style.display !== 'none') {
+                emptyState.style.display = 'none';
+            }
+            
+            // Add user message to chat
+            addMessage(message, 'user');
+            
+            // Clear input
+            userInput.value = '';
+            userInput.style.height = 'auto';
+            sendButton.disabled = true;
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            try {
+                // Send message to Flask backend
+                const response = await fetch('/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ prompt: message })
+                });
+                
+                const data = await response.json();
+                removeTypingIndicator();
+                
+                if (data.result) {
+                    addMessage(data.result, 'ai');
+                } else if (data.error) {
+                    addMessage('Error: ' + data.error, 'ai');
+                } else {
+                    addMessage('Unable to generate response. Please try again.', 'ai');
+                }
+            } catch (error) {
+                removeTypingIndicator();
+                addMessage('Error connecting to AI service: ' + error.message, 'ai');
+            }
+            
+            scrollToBottom();
+        }
+        
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            
+            const avatarDiv = document.createElement('div');
+            avatarDiv.className = `message-avatar ${sender}-avatar`;
+            
+            const img = document.createElement('img');
+            if (sender === 'user') {
+                img.src = '/static/images/user.png';
+                img.alt = 'User';
+            } else {
+                img.src = '/static/images/robbot.png';
+                img.alt = 'AiMe';
+            }
+            avatarDiv.appendChild(img);
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.textContent = text;
+            
+            messageDiv.appendChild(avatarDiv);
+            messageDiv.appendChild(contentDiv);
+            
+            chatContainer.appendChild(messageDiv);
+            scrollToBottom();
+        }
+        
+        function showTypingIndicator() {
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message ai-message';
+            typingDiv.id = 'typingIndicator';
+            
+            const avatarDiv = document.createElement('div');
+            avatarDiv.className = 'message-avatar ai-avatar';
+            
+            const img = document.createElement('img');
+            img.src = '/static/images/robbot.png';
+            img.alt = 'AiMe';
+            avatarDiv.appendChild(img);
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            
+            const typingIndicator = document.createElement('div');
+            typingIndicator.className = 'typing-indicator';
+            
+            const typingText = document.createElement('span');
+            typingText.textContent = 'AiMe is typing';
+            
+            const typingDots = document.createElement('div');
+            typingDots.className = 'typing-dots';
+            
+            for (let i = 0; i < 3; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'typing-dot';
+                typingDots.appendChild(dot);
+            }
+            
+            typingIndicator.appendChild(typingText);
+            typingIndicator.appendChild(typingDots);
+            contentDiv.appendChild(typingIndicator);
+            
+            typingDiv.appendChild(avatarDiv);
+            typingDiv.appendChild(contentDiv);
+            
+            chatContainer.appendChild(typingDiv);
+            scrollToBottom();
+        }
+        
+        function removeTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+        
+        function scrollToBottom() {
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+        
+        // Initialize send button as disabled
+        sendButton.disabled = true;
+    </script>
+</body>
+</html>
