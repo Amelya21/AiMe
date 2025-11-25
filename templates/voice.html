@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CBT Voice - UNBIN</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 950px;
+            background: rgba(15, 23, 42, 0.9);
+            border-radius: 24px;
+            padding: 48px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            text-align: center;
+            margin-bottom: 48px;
+            border-bottom: 2px solid rgba(14, 165, 233, 0.2);
+            padding-bottom: 24px;
+        }
+
+        .header-icon {
+            font-size: 56px;
+            background: linear-gradient(135deg, #0ea5e9 0%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+        }
+
+        .header h1 {
+            font-size: 36px;
+            background: linear-gradient(90deg, #0ea5e9 0%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #94a3b8;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        /* ===== QUESTION SECTION ===== */
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #cbd5e1;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            margin-top: 24px;
+        }
+
+        .section-title i {
+            color: #0ea5e9;
+        }
+
+        .question-section {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 32px;
+        }
+
+        .question-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 12px;
+        }
+
+        .question-tab {
+            padding: 8px 16px;
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .question-tab:hover {
+            color: #cbd5e1;
+        }
+
+        .question-tab.active {
+            color: #0ea5e9;
+            border-bottom-color: #0ea5e9;
+        }
+
+        .question-tab-content {
+            display: none;
+        }
+
+        .question-tab-content.active {
+            display: block;
+        }
+
+        .preset-questions {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .preset-question-btn {
+            text-align: left;
+            padding: 14px 16px;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #e2e8f0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .preset-question-btn:hover {
+            border-color: #0ea5e9;
+            background: rgba(15, 23, 42, 0.95);
+            box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.2);
+        }
+
+        .preset-question-btn:active {
+            transform: translateY(1px);
+        }
+
+        .question-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .question-input-group label {
+            display: block;
+            color: #cbd5e1;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .question-input-group input {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #e2e8f0;
+            padding: 14px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .question-input-group input:hover {
+            border-color: rgba(14, 165, 233, 0.4);
+        }
+
+        .question-input-group input:focus {
+            border-color: #0ea5e9;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+        }
+
+        .selected-question-display {
+            background: rgba(14, 165, 233, 0.1);
+            border: 1px solid rgba(14, 165, 233, 0.3);
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-top: 12px;
+            color: #cbd5e1;
+            font-size: 14px;
+            line-height: 1.6;
+            display: none;
+        }
+
+        .selected-question-display.show {
+            display: block;
+        }
+
+        /* ===== LANGUAGE SELECT ===== */
+        .language-section {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .language-section label {
+            color: #cbd5e1;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .language-section select {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #e2e8f0;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .language-section select:hover {
+            border-color: rgba(14, 165, 233, 0.4);
+        }
+
+        .language-section select:focus {
+            border-color: #0ea5e9;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+        }
+
+        /* ===== CONTROL BUTTONS ===== */
+        .controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        button {
+            padding: 13px 24px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-start:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-start:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-stop {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-stop:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-stop:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 10px;
+            font-size: 13px;
+            color: #0ea5e9;
+            font-weight: 500;
+        }
+
+        .status-indicator.recording {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.3);
+            color: #ef4444;
+            animation: pulseRecording 1.5s infinite;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .status-dot.recording {
+            animation: dotPulse 1.5s infinite;
+        }
+
+        @keyframes pulseRecording {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+            50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+        }
+
+        @keyframes dotPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+        }
+
+        /* ===== OUTPUT SECTION ===== */
+        .output-section {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 32px;
+        }
+
+        .output-box {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 18px;
+            border-radius: 12px;
+            min-height: 120px;
+            max-height: 280px;
+            overflow-y: auto;
+            line-height: 1.7;
+            word-break: break-word;
+            color: #e2e8f0;
+        }
+
+        .output-box::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .output-box::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        .output-box::-webkit-scrollbar-thumb {
+            background: rgba(14, 165, 233, 0.4);
+            border-radius: 10px;
+        }
+
+        .output-box::-webkit-scrollbar-thumb:hover {
+            background: rgba(14, 165, 233, 0.6);
+        }
+
+        .interim-text {
+            color: #0ea5e9;
+            font-style: italic;
+            opacity: 0.8;
+        }
+
+        /* ===== ACTION BUTTONS ===== */
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #0ea5e9 0%, #3b82f6 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+            justify-content: center;
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-submit:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-clear {
+            background: rgba(100, 116, 139, 0.15);
+            color: #cbd5e1;
+            border: 1px solid rgba(100, 116, 139, 0.3);
+        }
+
+        .btn-clear:hover:not(:disabled) {
+            background: rgba(100, 116, 139, 0.25);
+            border-color: rgba(100, 116, 139, 0.5);
+        }
+
+        /* ===== ALERT BOX ===== */
+        .alert-box {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 12px;
+            padding: 14px 16px;
+            color: #fca5a5;
+            margin-bottom: 20px;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+
+        .alert-box.show {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== SCORE SECTION ===== */
+        .score-section {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(59, 130, 246, 0.05) 100%);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 16px;
+            padding: 32px;
+            display: none;
+            animation: scoreSlideIn 0.5s ease;
+        }
+
+        .score-section.show {
+            display: block;
+        }
+
+        @keyframes scoreSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .score-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 32px;
+            margin-bottom: 32px;
+            padding-bottom: 24px;
+            border-bottom: 2px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .score-badge {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .score-value {
+            font-size: 56px;
+            font-weight: 900;
+            color: #10b981;
+            line-height: 1;
+        }
+
+        .score-label {
+            font-size: 13px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .score-status {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .score-status-text {
+            font-size: 15px;
+            color: #cbd5e1;
+            font-weight: 600;
+        }
+
+        .score-status-desc {
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        .feedback-section {
+            background: rgba(15, 23, 42, 0.6);
+            border-left: 4px solid #10b981;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .feedback-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #cbd5e1;
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .feedback-text {
+            color: #cbd5e1;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .analysis-section {
+            background: rgba(15, 23, 42, 0.4);
+            border-left: 4px solid #0ea5e9;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .analysis-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #94a3b8;
+            font-weight: 700;
+            font-size: 13px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .analysis-text {
+            color: #cbd5e1;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        /* ===== RESPONSIVE DESIGN ===== */
+        @media (max-width: 768px) {
+            .container {
+                padding: 24px;
+            }
+
+            .header {
+                margin-bottom: 32px;
+                padding-bottom: 16px;
+            }
+
+            .header h1 {
+                font-size: 28px;
+            }
+
+            .header-icon {
+                font-size: 44px;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .action-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .score-header {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .language-section {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 16px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .header-icon {
+                font-size: 36px;
+            }
+
+            .score-value {
+                font-size: 44px;
+            }
+
+            .output-box {
+                min-height: 100px;
+                max-height: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ===== HEADER ===== -->
+        <div class="header">
+            <div class="header-icon">
+                <i class="fas fa-microphone"></i>
+            </div>
+            <h1>CBT Voice - UNBIN</h1>
+            <p>Ujian Berbasis Komputer dengan Suara</p>
+        </div>
+
+        <!-- ===== ALERT BOX ===== -->
+        <div id="alertBox" class="alert-box"></div>
+
+        <!-- ===== LANGUAGE SELECTION ===== -->
+        <div class="language-section">
+            <label for="langSelect"><i class="fas fa-globe"></i> Bahasa:</label>
+            <select id="langSelect">
+                <option value="id-ID">Bahasa Indonesia</option>
+                <option value="en-US">English (US)</option>
+                <option value="ja-JP">日本語 (Japanese)</option>
+            </select>
+        </div>
+
+        <!-- ===== QUESTION INPUT ===== -->
+        <div class="section-title">
+            <i class="fas fa-question-circle"></i> Pertanyaan
+        </div>
+        <div class="question-section">
+            <!-- Question Tabs -->
+            <div class="question-tabs">
+                <button class="question-tab active" data-tab="preset">
+                    <i class="fas fa-list"></i> Soal Bank
+                </button>
+                <button class="question-tab" data-tab="custom">
+                    <i class="fas fa-keyboard"></i> Input Manual
+                </button>
+            </div>
+
+            <!-- Tab 1: Preset Questions -->
+            <div id="preset-tab" class="question-tab-content active">
+                <label style="display: block; color: #cbd5e1; font-size: 13px; margin-bottom: 12px; font-weight: 600;">Pilih salah satu soal atau klik tombol Acak untuk pertanyaan random:</label>
+                <button id="randomBtn" style="padding: 10px 16px; background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%); color: white; border: none; border-radius: 10px; cursor: pointer; margin-bottom: 12px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px;">
+                    <i class="fas fa-dna"></i> Soal Random
+                </button>
+                <div class="preset-questions">
+                    <!-- PENGETAHUAN UMUM -->
+                    <button type="button" class="preset-question-btn" onclick="selectQuestion('Apakah matahari terbit di timur?')">
+                        <strong>💡 Pengetahuan Umum:</strong> Matahari terbit
+                    </button>
+                    <button type="button" class="preset-question-btn" onclick="selectQuestion('Apakah air mengalir ke tempat yang lebih rendah karena gravitasi?')">
+                        <strong>💡 Pengetahuan Umum:</strong> Air dan gravitasi
+                    </button>
+                    <button type="button" class="preset-question-btn" onclick="selectQuestion('Apakah angka satu lebih kecil dari angka dua?')">
+                        <strong>💡 Pengetahuan Umum:</strong> Perbandingan angka
+                    </button>
+                    <button type="button" class="preset-question-btn" onclick="selectQuestion('Apakah Jakarta adalah ibu kota negara Indonesia?')">
+                        <strong>💡 Pengetahuan Umum:</strong> Ibu kota Indonesia
+                    </button>
+                    <button type="button" class="preset-question-btn" onclick="selectQuestion('Apakah hari ini adalah hari dalam seminggu?')">
+                        <strong>💡 Pengetahuan Umum:</strong> Hari dalam seminggu
+                    </button>
+                    <button type="button" class="preset-question-btn" onclick="selectQuestion('Apakah gajah adalah hewan yang lebih besar daripada semut?')">
+                        <strong>💡 Pengetahuan Umum:</strong> Perbandingan ukuran hewan
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab 2: Custom Input -->
+            <div id="custom-tab" class="question-tab-content">
+                <div class="question-input-group">
+                    <label for="questionInput">Masukkan soal ujian Anda:</label>
+                    <input type="text" id="questionInput" placeholder="Ketikkan pertanyaan atau soal ujian Anda di sini..." />
+                </div>
+            </div>
+
+            <!-- Selected Question Display -->
+            <div id="selectedQuestionDisplay" class="selected-question-display">
+                <strong style="color: #0ea5e9;">Soal Terpilih:</strong>
+                <div id="selectedQuestionText" style="margin-top: 8px;">-</div>
+            </div>
+        </div>
+
+        <!-- ===== VOICE CONTROL ===== -->
+        <div class="section-title">
+            <i class="fas fa-microphone-alt"></i> Rekam Jawaban
+        </div>
+        <div class="controls">
+            <button id="startBtn" class="btn-start">
+                <i class="fas fa-play"></i> Mulai Rekam
+            </button>
+            <button id="stopBtn" class="btn-stop" disabled>
+                <i class="fas fa-stop"></i> Berhenti
+            </button>
+            <div class="status-indicator" id="statusIndicator">
+                <div class="status-dot"></div>
+                <span id="statusText">Siap</span>
+            </div>
+        </div>
+
+        <!-- ===== VOICE OUTPUT ===== -->
+        <div class="section-title">
+            <i class="fas fa-volume-up"></i> Hasil Pengenalan
+        </div>
+        <div class="output-section">
+            <div class="output-box">
+                <div id="finalText"></div>
+                <div id="interimText" class="interim-text"></div>
+            </div>
+        </div>
+
+        <!-- ===== ACTION BUTTONS ===== -->
+        <div class="action-buttons">
+            <button id="submitBtn" class="btn-submit">
+                <i class="fas fa-paper-plane"></i> Kirim Jawaban untuk Dinilai
+            </button>
+            <button id="clearBtn" class="btn-clear">
+                <i class="fas fa-trash-alt"></i> Hapus
+            </button>
+        </div>
+
+        <!-- ===== SCORE RESULT ===== -->
+        <div id="scoreSection" class="score-section">
+            <div class="score-header">
+                <div class="score-badge">
+                    <div class="score-value" id="scoreValue">-</div>
+                    <div class="score-label">Skor Anda</div>
+                </div>
+                <div class="score-status">
+                    <div class="score-status-text" id="scoreStatus">Evaluasi Selesai</div>
+                    <div class="score-status-desc">Jawaban telah dinilai oleh AI</div>
+                </div>
+            </div>
+
+            <div class="feedback-section">
+                <div class="feedback-label">
+                    <i class="fas fa-comment-dots"></i> Feedback
+                </div>
+                <div class="feedback-text" id="feedbackText">-</div>
+            </div>
+
+            <div class="analysis-section">
+                <div class="analysis-label">
+                    <i class="fas fa-microscope"></i> Analisis Jawaban
+                </div>
+                <div class="analysis-text" id="analysisText">-</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== RANDOM QUESTIONS ARRAY =====
+        const allQuestions = [
+            'Apakah matahari terbit di timur?',
+            'Apakah air mengalir ke tempat yang lebih rendah karena gravitasi?',
+            'Apakah angka satu lebih kecil dari angka dua?',
+            'Apakah Jakarta adalah ibu kota negara Indonesia?',
+            'Apakah hari ini adalah hari dalam seminggu?',
+            'Apakah gajah adalah hewan yang lebih besar daripada semut?'
+        ];
+
+        // ===== TAB SWITCHING FUNCTIONALITY =====
+        const questionTabs = document.querySelectorAll('.question-tab');
+        const tabContents = document.querySelectorAll('.question-tab-content');
+
+        questionTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.getAttribute('data-tab');
+                
+                // Remove active class from all tabs and contents
+                questionTabs.forEach(t => t.classList.remove('active'));
+                tabContents.forEach(content => content.classList.remove('active'));
+                
+                // Add active class to clicked tab and corresponding content
+                tab.classList.add('active');
+                document.getElementById(tabName + '-tab').classList.add('active');
+            });
+        });
+
+        // ===== SELECT QUESTION FUNCTION =====
+        function selectQuestion(question) {
+            document.getElementById('questionInput').value = question;
+            document.getElementById('selectedQuestionText').textContent = question;
+            document.getElementById('selectedQuestionDisplay').classList.add('show');
+            // Scroll to the display
+            document.getElementById('selectedQuestionDisplay').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // ===== RANDOM QUESTION FUNCTION =====
+        function getRandomQuestion() {
+            const randomIndex = Math.floor(Math.random() * allQuestions.length);
+            return allQuestions[randomIndex];
+        }
+
+        // ===== RANDOM BUTTON EVENT LISTENER =====
+        document.getElementById('randomBtn').addEventListener('click', () => {
+            const randomQuestion = getRandomQuestion();
+            selectQuestion(randomQuestion);
+        });
+
+        // Update selected question display when manual input changes
+        document.getElementById('questionInput').addEventListener('input', function() {
+            if (this.value.trim()) {
+                document.getElementById('selectedQuestionText').textContent = this.value;
+                document.getElementById('selectedQuestionDisplay').classList.add('show');
+            } else {
+                document.getElementById('selectedQuestionDisplay').classList.remove('show');
+            }
+        });
+
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const finalText = document.getElementById('finalText');
+        const interimText = document.getElementById('interimText');
+        const statusIndicator = document.getElementById('statusIndicator');
+        const statusText = document.getElementById('statusText');
+        const alertBox = document.getElementById('alertBox');
+        const langSelect = document.getElementById('langSelect');
+        const questionInput = document.getElementById('questionInput');
+        const scoreSection = document.getElementById('scoreSection');
+
+        let recognition = null;
+        let isRecording = false;
+
+        // Check browser support
+        if (!SpeechRecognition) {
+            showAlert('❌ Browser Anda tidak mendukung Web Speech API. Gunakan Google Chrome, Microsoft Edge, atau Safari.');
+            startBtn.disabled = true;
+        } else {
+            recognition = new SpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = true;
+
+            recognition.onstart = () => {
+                isRecording = true;
+                startBtn.disabled = true;
+                stopBtn.disabled = false;
+                statusText.textContent = 'Mendengarkan...';
+                statusIndicator.classList.add('recording');
+            };
+
+            recognition.onend = () => {
+                isRecording = false;
+                startBtn.disabled = false;
+                stopBtn.disabled = true;
+                statusText.textContent = 'Siap';
+                statusIndicator.classList.remove('recording');
+            };
+
+            recognition.onresult = (event) => {
+                let interim = '';
+                let final = finalText.textContent;
+
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const transcript = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        final += (final && !final.endsWith(' ') ? ' ' : '') + transcript;
+                    } else {
+                        interim += transcript;
+                    }
+                }
+
+                finalText.textContent = final;
+                interimText.textContent = interim;
+            };
+
+            recognition.onerror = (event) => {
+                let error = 'Error: ';
+                switch (event.error) {
+                    case 'network':
+                        error += 'Masalah jaringan';
+                        break;
+                    case 'audio':
+                        error += 'Masalah mikrofon';
+                        break;
+                    case 'not-allowed':
+                        error += 'Izin mikrofon ditolak';
+                        break;
+                    default:
+                        error += event.error;
+                }
+                showAlert('❌ ' + error);
+            };
+        }
+
+        // Button Event Listeners
+        startBtn.addEventListener('click', () => {
+            if (!SpeechRecognition) {
+                showAlert('❌ Browser tidak mendukung Speech Recognition');
+                return;
+            }
+            recognition.lang = langSelect.value;
+            recognition.start();
+        });
+
+        stopBtn.addEventListener('click', () => {
+            recognition.stop();
+        });
+
+        submitBtn.addEventListener('click', submitAnswer);
+        clearBtn.addEventListener('click', clearAll);
+
+        async function submitAnswer() {
+            const question = questionInput.value.trim();
+            const answer = finalText.textContent.trim();
+
+            if (!question) {
+                showAlert('❌ Silakan masukkan pertanyaan terlebih dahulu');
+                return;
+            }
+
+            if (!answer) {
+                showAlert('❌ Silakan rekam jawaban terlebih dahulu');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sedang Menilai...';
+            clearAlert();
+
+            try {
+                const response = await fetch('/score-answer', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        question: question,
+                        user_answer: answer
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.score !== undefined) {
+                    document.getElementById('scoreValue').textContent = data.score;
+                    document.getElementById('feedbackText').textContent = data.feedback || '-';
+                    document.getElementById('analysisText').textContent = data.analysis || '-';
+                    
+                    // Set score status
+                    const scoreStatus = document.getElementById('scoreStatus');
+                    if (data.score >= 80) {
+                        scoreStatus.textContent = '✓ Sangat Baik!';
+                    } else if (data.score >= 60) {
+                        scoreStatus.textContent = '✓ Baik';
+                    } else if (data.score >= 40) {
+                        scoreStatus.textContent = '⚠ Perlu Perbaikan';
+                    } else {
+                        scoreStatus.textContent = '✗ Kurang Memuaskan';
+                    }
+                    
+                    scoreSection.classList.add('show');
+                } else if (data.error) {
+                    showAlert('❌ Error: ' + data.error);
+                }
+            } catch (error) {
+                showAlert('❌ Gagal menghubungi server: ' + error.message);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Kirim Jawaban untuk Dinilai';
+            }
+        }
+
+        function clearAll() {
+            finalText.textContent = '';
+            interimText.textContent = '';
+            scoreSection.classList.remove('show');
+            clearAlert();
+        }
+
+        function showAlert(message) {
+            alertBox.textContent = message;
+            alertBox.classList.add('show');
+        }
+
+        function clearAlert() {
+            alertBox.classList.remove('show');
+        }
+    </script>
+</body>
+</html>

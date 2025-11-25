@@ -251,6 +251,41 @@
             box-shadow: none;
         }
 
+        .voice-button {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            color: white;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+            font-size: 16px;
+        }
+
+        .voice-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(124, 58, 237, 0.4);
+        }
+
+        .voice-button:active {
+            transform: scale(0.98);
+        }
+
+        .voice-button.recording {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+        }
+
         .suggestions {
             display: flex;
             flex-wrap: wrap;
@@ -705,9 +740,17 @@
             <div class="input-area">
                 <div class="input-container">
                     <textarea id="userInput" placeholder="Message AiMe..." rows="1"></textarea>
+                    <button class="voice-button" id="voiceButton" title="Start voice recording">
+                        <i class="fas fa-microphone"></i>
+                    </button>
                     <button class="send-button" id="sendButton" onclick="sendMessage()">
                         <i class="fas fa-paper-plane"></i>
                     </button>
+                </div>
+                
+                <div id="voiceStatus" style="display:none; margin-top:10px; padding:10px; background:rgba(16,185,129,0.1); border-radius:8px; color:#10b981; font-size:13px;">
+                    <i class="fas fa-microphone" style="margin-right:8px;"></i>
+                    <span id="voiceStatusText">Listening...</span>
                 </div>
                 
                 <div class="suggestions">
@@ -894,6 +937,97 @@
         
         // Initialize send button as disabled
         sendButton.disabled = true;
+
+        // ===== VOICE RECOGNITION SETUP =====
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const voiceButton = document.getElementById('voiceButton');
+        const voiceStatus = document.getElementById('voiceStatus');
+        const voiceStatusText = document.getElementById('voiceStatusText');
+        
+        let recognition = null;
+        let isRecording = false;
+
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = true;
+            recognition.lang = 'id-ID'; // Indonesian by default
+
+            recognition.onstart = function() {
+                isRecording = true;
+                voiceButton.classList.add('recording');
+                voiceStatus.style.display = 'block';
+                voiceStatusText.textContent = 'Listening...';
+            };
+
+            recognition.onresult = function(event) {
+                let interimTranscript = '';
+                let finalTranscript = '';
+
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const transcript = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        finalTranscript += transcript + ' ';
+                    } else {
+                        interimTranscript += transcript;
+                    }
+                }
+
+                if (finalTranscript) {
+                    userInput.value += finalTranscript;
+                    userInput.dispatchEvent(new Event('input'));
+                    voiceStatusText.textContent = 'Text recognized: ' + finalTranscript.trim();
+                } else if (interimTranscript) {
+                    voiceStatusText.textContent = 'Interim: ' + interimTranscript;
+                }
+            };
+
+            recognition.onend = function() {
+                isRecording = false;
+                voiceButton.classList.remove('recording');
+                voiceStatus.style.display = 'none';
+            };
+
+            recognition.onerror = function(event) {
+                let errorMessage = 'Error: ';
+                switch(event.error) {
+                    case 'network':
+                        errorMessage += 'Network error';
+                        break;
+                    case 'audio':
+                        errorMessage += 'Audio error';
+                        break;
+                    case 'not-allowed':
+                        errorMessage += 'Microphone permission denied';
+                        break;
+                    default:
+                        errorMessage += event.error;
+                }
+                voiceStatusText.textContent = errorMessage;
+            };
+        } else {
+            voiceButton.disabled = true;
+            voiceButton.title = 'Speech Recognition not supported in your browser';
+        }
+
+        // Voice button click handler
+        if (voiceButton) {
+            voiceButton.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (!SpeechRecognition) {
+                    alert('Speech Recognition is not supported in your browser. Please use Chrome, Edge, or Safari.');
+                    return;
+                }
+
+                if (isRecording) {
+                    recognition.stop();
+                } else {
+                    userInput.value = '';
+                    userInput.focus();
+                    recognition.start();
+                }
+            });
+        }
     </script>
 </body>
 </html>
